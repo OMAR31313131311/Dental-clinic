@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <title>لوحة التحكم | عيادة الدكتور عمر</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0b1f3a;
+      --blue: #0284c7;
+      --blue-dark: #0369a1;
+      --sky: #e0f2fe;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'IBM Plex Sans Arabic', sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    .hidden { display: none !important; }
+
+    .auth-loader {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.9rem;
+      background: linear-gradient(135deg, #07162b 0%, #0f2c54 60%, #0369a1 100%);
+      color: #e0f2fe;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 4px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #38bdf8;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: linear-gradient(135deg, #07162b 0%, #0f2c54 60%, #0369a1 100%);
+    }
+    .login-card {
+      background: var(--card);
+      width: 100%;
+      max-width: 410px;
+      padding: 2.25rem 2rem;
+      border-radius: 18px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+    }
+    .login-card h1 { font-size: 1.5rem; color: var(--navy); margin-bottom: 0.35rem; }
+    .login-card p { color: var(--muted); font-size: 0.92rem; margin-bottom: 1.6rem; }
+
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.86rem; font-weight: 600; margin-bottom: 0.38rem; color: var(--navy); }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      outline: none;
+      background: #fff;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--blue); }
+    .ltr-input { direction: ltr; text-align: left; }
+
+    .btn-primary {
+      padding: 0.78rem 1.25rem;
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover { background: var(--blue-dark); }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+    .w-full { width: 100%; }
+
+    .error-box {
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 0.75rem 0.9rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 1rem;
+    }
+
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .brand h2 { font-size: 1.2rem; font-weight: 700; }
+    .brand span { font-size: 0.82rem; color: #7dd3fc; }
+    .header-actions { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 0.5rem 0.95rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-outline:hover { background: rgba(255, 255, 255, 0.2); }
+    .btn-logout {
+      background: #dc2626;
+      color: #fff;
+      border: none;
+      padding: 0.5rem 0.95rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    main { max-width: 1220px; margin: 1.5rem auto; padding: 0 1rem 3rem; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.4rem;
+    }
+    .stat-card {
+      background: var(--card);
+      padding: 1.1rem 1.25rem;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    .stat-card .label { color: var(--muted); font-size: 0.84rem; margin-bottom: 0.3rem; }
+    .stat-card .value { font-size: 1.7rem; font-weight: 700; color: var(--navy); }
+
+    .tabs-bar { display: flex; gap: 0.65rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--card);
+      color: var(--navy);
+      border: 1.5px solid var(--border);
+      padding: 0.68rem 1.15rem;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s;
+    }
+    .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .tab-badge {
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.74rem;
+      padding: 0.1rem 0.55rem;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .toolbar {
+      background: var(--card);
+      padding: 1rem;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .toolbar-right { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; }
+    .filters { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .filter-btn {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid transparent;
+      padding: 0.45rem 0.88rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .filter-btn.active { background: var(--blue); color: #fff; }
+    .search-box {
+      padding: 0.5rem 0.9rem;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      min-width: 230px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--blue); }
+
+    .table-card, .panel-card {
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    .table-card { overflow-x: auto; }
+    .panel-card { padding: 1.35rem; margin-bottom: 1.25rem; }
+    .panel-card h3 { font-size: 1.08rem; color: var(--navy); margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.65rem; }
+
+    table { width: 100%; border-collapse: collapse; min-width: 840px; }
+    th, td { padding: 0.9rem 1rem; text-align: right; border-bottom: 1px solid var(--border); font-size: 0.89rem; vertical-align: middle; }
+    th { background: #f8fafc; color: var(--muted); font-weight: 600; font-size: 0.83rem; }
+
+    .patient-name { font-weight: 600; color: var(--navy); }
+    .patient-phone { color: var(--muted); font-size: 0.84rem; direction: ltr; display: inline-block; }
+    .notes-text { color: var(--muted); font-size: 0.81rem; max-width: 250px; white-space: pre-wrap; }
+    .inquiry-msg { color: var(--text); font-size: 0.87rem; max-width: 340px; white-space: pre-wrap; line-height: 1.55; }
+
+    .badge { display: inline-block; padding: 0.24rem 0.65rem; border-radius: 999px; font-size: 0.77rem; font-weight: 600; }
+    .badge-pending, .badge-new { background: #fef3c7; color: #b45309; }
+    .badge-confirmed { background: #e0f2fe; color: #0369a1; }
+    .badge-completed, .badge-replied { background: #dcfce7; color: #15803d; }
+    .badge-cancelled { background: #fee2e2; color: #b91c1c; }
+
+    .actions-cell { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+    .status-select { padding: 0.36rem 0.5rem; border: 1px solid var(--border); border-radius: 7px; font-size: 0.81rem; background: #fff; cursor: pointer; }
+    .btn-edit { background: #e0f2fe; color: #0369a1; border: none; padding: 0.38rem 0.65rem; border-radius: 7px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+    .btn-wa { background: #dcfce7; color: #15803d; text-decoration: none; padding: 0.38rem 0.65rem; border-radius: 7px; font-size: 0.8rem; font-weight: 600; }
+    .btn-del { background: #fee2e2; color: var(--danger); border: none; padding: 0.38rem 0.65rem; border-radius: 7px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+    .empty-state { text-align: center; padding: 2.5rem 1rem; color: var(--muted); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 1rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 0.85rem; }
+    .weekdays-grid { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 0.4rem; }
+    .weekday-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.42rem 0.78rem;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .weekday-chip input { width: auto; }
+
+    .chips-list { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.7rem; }
+    .date-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 600;
+    }
+    .date-chip button {
+      background: none;
+      border: none;
+      color: #991b1b;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 1rem; }
+    .gallery-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .gallery-thumbs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    .thumb-box { position: relative; border-radius: 10px; overflow: hidden; aspect-ratio: 4/3; background: #0f172a; }
+    .thumb-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-tag {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      color: #fff;
+    }
+    .tag-before { background: rgba(220, 38, 38, 0.9); }
+    .tag-after { background: rgba(22, 163, 74, 0.9); }
+    .preview-img { width: 100%; max-height: 150px; object-fit: cover; border-radius: 10px; margin-top: 0.5rem; border: 1px solid var(--border); }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 31, 58, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 1000;
+    }
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 540px;
+      border-radius: 16px;
+      padding: 1.5rem;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.7rem;
+    }
+    .modal-close { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--muted); }
+
+    #admin-toast {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: var(--navy);
+      color: #fff;
+      padding: 0.85rem 1.25rem;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+      z-index: 1100;
+    }
+
+    /* استجابة كاملة للوحة الأدمن على شاشات الموبايل */
+    @media (max-width: 768px) {
+      header { padding: 0.9rem 1rem; }
+      .brand h2 { font-size: 1.05rem; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .header-actions .btn-outline, .header-actions .btn-logout {
+        flex: 1;
+        text-align: center;
+        padding: 0.5rem 0.6rem;
+        font-size: 0.82rem;
+      }
+
+      main { margin: 1rem auto; padding: 0 0.75rem 2.5rem; }
+      .panel-card { padding: 1rem; }
+      .login-card { padding: 1.75rem 1.35rem; }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.65rem;
+      }
+      .stat-card { padding: 0.85rem 1rem; }
+      .stat-card .value { font-size: 1.45rem; }
+
+      .tabs-bar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+      }
+      .tab-btn {
+        justify-content: center;
+        text-align: center;
+        padding: 0.65rem 0.6rem;
+        font-size: 0.84rem;
+      }
+
+      .toolbar { padding: 0.85rem; }
+      .toolbar-right { width: 100%; flex-direction: column; align-items: stretch; }
+      .search-box { width: 100%; min-width: 0; font-size: 16px; }
+      #open-add-apt-btn { width: 100%; }
+
+      input, select, textarea { font-size: 16px !important; }
+
+      /* تحويل الجداول إلى بطاقات مريحة للقراءة بدون تمرير أفقي */
+      .table-card { background: transparent; border: none; overflow: visible; }
+      table, thead, tbody, tr, td { display: block; width: 100%; min-width: 0; }
+      thead { display: none; }
+      tbody tr {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 0.85rem 1rem;
+        margin-bottom: 0.85rem;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      }
+      tbody tr:has(.empty-state) { padding: 0; }
+      tbody td {
+        padding: 0.45rem 0;
+        border-bottom: 1px dashed var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 0.75rem;
+        text-align: left;
+      }
+      tbody td:last-child { border-bottom: none; padding-bottom: 0; display: block; text-align: right; }
+      tbody td.empty-state { display: block; text-align: center; padding: 2rem 1rem; border: none; }
+      tbody td::before {
+        content: attr(data-label);
+        font-weight: 700;
+        color: var(--muted);
+        font-size: 0.8rem;
+        flex-shrink: 0;
+        text-align: right;
+      }
+      tbody td:last-child::before,
+      tbody td.empty-state::before { display: none; }
+
+      .notes-text, .inquiry-msg { max-width: 100%; text-align: right; }
+      .actions-cell { margin-top: 0.4rem; }
+      .actions-cell .status-select { flex: 1 1 100%; margin-bottom: 0.25rem; }
+      .actions-cell .btn-edit, .actions-cell .btn-wa, .actions-cell .btn-del {
+        flex: 1;
+        text-align: center;
+        padding: 0.5rem 0.6rem;
+      }
+
+      #admin-toast {
+        left: 14px;
+        right: 14px;
+        bottom: 14px;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="auth-loader" class="auth-loader">
+    <div class="spinner"></div>
+    <span>جاري التحقق من الجلسة...</span>
+  </div>
+
+  <!-- 1. شاشة تسجيل الدخول -->
+  <section id="login-section" class="login-wrapper hidden">
+    <div class="login-card">
+      <h1>لوحة إدارة العيادة</h1>
+      <p>سجّل دخولك بحساب الدكتور أو السكرتيرة لإدارة الموقع والمواعيد</p>
+
+      <div id="login-error" class="error-box hidden"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="email">البريد الإلكتروني</label>
+          <input type="email" id="email" class="ltr-input" required maxlength="120" placeholder="admin@dromar.com" autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="password">كلمة المرور</label>
+          <input type="password" id="password" class="ltr-input" required maxlength="128" placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <button type="submit" id="login-btn" class="btn-primary w-full">تسجيل الدخول</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 2. لوحة التحكم -->
+  <section id="dashboard-section" class="hidden">
+    <header>
+      <div class="brand">
+        <h2>عيادة الدكتور عمر — لوحة الإدارة الشاملة</h2>
+        <span id="admin-email"></span>
+      </div>
+      <div class="header-actions">
+        <button id="refresh-btn" class="btn-outline">تحديث البيانات</button>
+        <a href="index.html" class="btn-outline">عرض الموقع</a>
+        <button id="logout-btn" class="btn-logout">تسجيل الخروج</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="label">إجمالي الحجوزات</div>
+          <div class="value" id="stat-total">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">مواعيد قيد الانتظار</div>
+          <div class="value" id="stat-pending" style="color: var(--warning);">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">مواعيد مؤكدة</div>
+          <div class="value" id="stat-confirmed" style="color: var(--blue);">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">استفسارات جديدة</div>
+          <div class="value" id="stat-inquiries-new" style="color: var(--danger);">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">حالات معرض الصور</div>
+          <div class="value" id="stat-gallery-count" style="color: var(--success);">0</div>
+        </div>
+      </div>
+
+      <div class="tabs-bar">
+        <button class="tab-btn active" data-tab="appointments">المواعيد والحجوزات</button>
+        <button class="tab-btn" data-tab="inquiries">
+          الاستفسارات والرسائل
+          <span id="inquiries-badge" class="tab-badge hidden">0</span>
+        </button>
+        <button class="tab-btn" data-tab="gallery">معرض الصور (قبل وبعد)</button>
+        <button class="tab-btn" data-tab="settings">إعدادات الموقع و«من نحن»</button>
+      </div>
+
+      <!-- التبويب 1: المواعيد -->
+      <div id="panel-appointments" class="tab-panel">
+        <div class="toolbar">
+          <div class="filters" id="filter-buttons">
+            <button class="filter-btn active" data-filter="all">الكل</button>
+            <button class="filter-btn" data-filter="pending">قيد الانتظار</button>
+            <button class="filter-btn" data-filter="confirmed">مؤكد</button>
+            <button class="filter-btn" data-filter="completed">مكتمل</button>
+            <button class="filter-btn" data-filter="cancelled">ملغي</button>
+          </div>
+          <div class="toolbar-right">
+            <input type="text" id="search-input" class="search-box" placeholder="ابحث بالاسم أو رقم الهاتف..." />
+            <button id="open-add-apt-btn" class="btn-primary">+ إضافة موعد يدوي</button>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr>
+                <th>المريض</th>
+                <th>الخدمة والملاحظات</th>
+                <th>التاريخ والوقت</th>
+                <th>الحالة</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="appointments-tbody">
+              <tr><td colspan="5" class="empty-state">جاري تحميل المواعيد...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- التبويب 2: الاستفسارات -->
+      <div id="panel-inquiries" class="tab-panel hidden">
+        <div class="toolbar">
+          <div class="filters" id="inquiry-filter-buttons">
+            <button class="filter-btn active" data-inq-filter="all">الكل</button>
+            <button class="filter-btn" data-inq-filter="new">جديد</button>
+            <button class="filter-btn" data-inq-filter="replied">تم الرد</button>
+          </div>
+          <input type="text" id="inquiry-search-input" class="search-box" placeholder="ابحث بالاسم أو الرقم أو نص الرسالة..." />
+        </div>
+
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr>
+                <th>المرسل</th>
+                <th>الاستفسار / الرسالة</th>
+                <th>تاريخ الإرسال</th>
+                <th>الحالة</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="inquiries-tbody">
+              <tr><td colspan="5" class="empty-state">جاري تحميل الاستفسارات...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- التبويب 3: معرض الصور -->
+      <div id="panel-gallery" class="tab-panel hidden">
+        <div class="panel-card">
+          <h3>إضافة حالة جديدة (رفع صور حقيقية قبل وبعد)</h3>
+          <form id="gallery-upload-form">
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="g-title">عنوان الحالة *</label>
+                <input type="text" id="g-title" required maxlength="120" placeholder="مثال: ترميم أسنان أمامية بالفينير" />
+              </div>
+              <div class="form-group">
+                <label for="g-service">الخدمة المرتبطة</label>
+                <select id="g-service">
+                  <option value="ابتسامة هوليوود والفينير">ابتسامة هوليوود والفينير</option>
+                  <option value="تبييض الأسنان بالليزر">تبييض الأسنان بالليزر</option>
+                  <option value="زراعة الأسنان الفورية والسويسرية">زراعة الأسنان الفورية والسويسرية</option>
+                  <option value="تقويم الأسنان الشفاف والمعدني">تقويم الأسنان الشفاف والمعدني</option>
+                  <option value="علاج العصب والترميم بدون ألم">علاج العصب والترميم بدون ألم</option>
+                  <option value="تنظيف الأسنان وعلاج اللثة">تنظيف الأسنان وعلاج اللثة</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="g-duration">مدة العلاج</label>
+                <input type="text" id="g-duration" maxlength="60" placeholder="مثال: جلستان فقط أو 45 دقيقة" />
+              </div>
+              <div class="form-group">
+                <label for="g-desc">وصف مختصر للنتيجة</label>
+                <input type="text" id="g-desc" maxlength="250" placeholder="وصف قصير يظهر أسفل الصور..." />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="g-before-file">صورة «قبل العلاج» * (JPG / PNG / WEBP — حد أقصى 5MB)</label>
+                <input type="file" id="g-before-file" accept="image/jpeg,image/png,image/webp" required />
+                <img id="g-before-preview" class="preview-img hidden" alt="معاينة قبل" />
+              </div>
+              <div class="form-group">
+                <label for="g-after-file">صورة «بعد العلاج» * (JPG / PNG / WEBP — حد أقصى 5MB)</label>
+                <input type="file" id="g-after-file" accept="image/jpeg,image/png,image/webp" required />
+                <img id="g-after-preview" class="preview-img hidden" alt="معاينة بعد" />
+              </div>
+            </div>
+
+            <button type="submit" id="g-upload-btn" class="btn-primary">رفع الصور ونشر الحالة في الموقع</button>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <h3>الحالات المنشورة حالياً في الموقع</h3>
+          <div id="gallery-list" class="gallery-grid">
+            <div class="empty-state">جاري تحميل الحالات...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- التبويب 4: إعدادات الموقع ومن نحن -->
+      <div id="panel-settings" class="tab-panel hidden">
+        <form id="settings-form">
+          <div class="panel-card">
+            <h3>بيانات التواصل وأوقات الدوام</h3>
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="s-phone">رقم الهاتف الظاهر في الموقع</label>
+                <input type="text" id="s-phone" class="ltr-input" required maxlength="25" placeholder="0937287885" />
+              </div>
+              <div class="form-group">
+                <label for="s-whatsapp">رقم الواتساب بالنداء الدولي (بدون +)</label>
+                <input type="text" id="s-whatsapp" class="ltr-input" required maxlength="25" placeholder="963937287885" />
+              </div>
+              <div class="form-group">
+                <label for="s-working-days">أيام الدوام (نص للعرض)</label>
+                <input type="text" id="s-working-days" required maxlength="80" placeholder="السبت – الخميس" />
+              </div>
+              <div class="form-group">
+                <label for="s-working-hours">ساعات العمل (نص للعرض)</label>
+                <input type="text" id="s-working-hours" required maxlength="80" placeholder="10:00 ص – 9:00 م" />
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3>التحكم بفترات الحجز وأيام الإجازات</h3>
+            <div class="form-group">
+              <label for="s-time-slots">الفترات المتاحة للحجز (اكتب كل فترة في سطر مستقل)</label>
+              <textarea id="s-time-slots" rows="4" maxlength="600" placeholder="صباحاً (10:00 ص - 2:00 م)"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>أيام العطلة الأسبوعية (لن يتمكن المريض من الحجز فيها)</label>
+              <div class="weekdays-grid" id="s-weekdays-grid">
+                <label class="weekday-chip"><input type="checkbox" value="6" /> السبت</label>
+                <label class="weekday-chip"><input type="checkbox" value="0" /> الأحد</label>
+                <label class="weekday-chip"><input type="checkbox" value="1" /> الاثنين</label>
+                <label class="weekday-chip"><input type="checkbox" value="2" /> الثلاثاء</label>
+                <label class="weekday-chip"><input type="checkbox" value="3" /> الأربعاء</label>
+                <label class="weekday-chip"><input type="checkbox" value="4" /> الخميس</label>
+                <label class="weekday-chip"><input type="checkbox" value="5" /> الجمعة</label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>تواريخ إجازات محددة (أعياد أو إجازات خاصة)</label>
+              <div style="display: flex; flex-wrap: wrap; gap: 0.6rem; max-width: 400px;">
+                <input type="date" id="s-holiday-input" />
+                <button type="button" id="s-add-holiday-btn" class="btn-primary" style="white-space: nowrap;">إضافة تاريخ</button>
+              </div>
+              <div id="s-holidays-chips" class="chips-list"></div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3>تعديل محتوى صفحة «من نحن» والإحصائيات</h3>
+            <div class="form-group">
+              <label for="s-about-subtitle">الوصف العلوي تحت عنوان «من نحن»</label>
+              <input type="text" id="s-about-subtitle" required maxlength="250" />
+            </div>
+            <div class="form-group">
+              <label for="s-about-heading">العنوان الرئيسي لقصة العيادة</label>
+              <input type="text" id="s-about-heading" required maxlength="150" />
+            </div>
+            <div class="form-group">
+              <label for="s-about-p1">الفقرة الأولى</label>
+              <textarea id="s-about-p1" rows="3" required maxlength="1000"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="s-about-p2">الفقرة الثانية</label>
+              <textarea id="s-about-p2" rows="3" required maxlength="1000"></textarea>
+            </div>
+
+            <div class="grid-4">
+              <div class="form-group">
+                <label for="s-stat-smiles">عدد الابتسامات</label>
+                <input type="text" id="s-stat-smiles" class="ltr-input" required maxlength="20" />
+              </div>
+              <div class="form-group">
+                <label for="s-stat-years">سنوات الخبرة</label>
+                <input type="text" id="s-stat-years" class="ltr-input" required maxlength="20" />
+              </div>
+              <div class="form-group">
+                <label for="s-stat-sterilization">نسبة التعقيم</label>
+                <input type="text" id="s-stat-sterilization" class="ltr-input" required maxlength="20" />
+              </div>
+              <div class="form-group">
+                <label for="s-stat-rating">تقييم المرضى</label>
+                <input type="text" id="s-stat-rating" class="ltr-input" required maxlength="20" />
+              </div>
+            </div>
+
+            <button type="submit" id="s-save-btn" class="btn-primary">حفظ جميع إعدادات الموقع</button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </section>
+
+  <!-- نافذة إضافة / تعديل موعد -->
+  <div id="appointment-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="apt-modal-title">إضافة موعد جديد</h3>
+        <button type="button" id="apt-modal-close" class="modal-close">&times;</button>
+      </div>
+      <form id="apt-modal-form">
+        <input type="hidden" id="m-id" />
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="m-name">اسم المريض *</label>
+            <input type="text" id="m-name" required minlength="2" maxlength="100" />
+          </div>
+          <div class="form-group">
+            <label for="m-phone">رقم الهاتف *</label>
+            <input type="text" id="m-phone" class="ltr-input" required minlength="7" maxlength="25" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="m-service">الخدمة *</label>
+            <select id="m-service" required>
+              <option value="ابتسامة هوليوود والفينير">ابتسامة هوليوود والفينير</option>
+              <option value="تبييض الأسنان بالليزر">تبييض الأسنان بالليزر</option>
+              <option value="زراعة الأسنان الفورية والسويسرية">زراعة الأسنان الفورية والسويسرية</option>
+              <option value="تقويم الأسنان الشفاف والمعدني">تقويم الأسنان الشفاف والمعدني</option>
+              <option value="علاج العصب والترميم بدون ألم">علاج العصب والترميم بدون ألم</option>
+              <option value="تنظيف الأسنان وعلاج اللثة">تنظيف الأسنان وعلاج اللثة</option>
+              <option value="استشارة عامة وفحص">استشارة عامة وفحص</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="m-status">الحالة</label>
+            <select id="m-status">
+              <option value="pending">قيد الانتظار</option>
+              <option value="confirmed">مؤكد</option>
+              <option value="completed">مكتمل</option>
+              <option value="cancelled">ملغي</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="m-date">التاريخ *</label>
+            <input type="date" id="m-date" required />
+          </div>
+          <div class="form-group">
+            <label for="m-time">الوقت / الفترة *</label>
+            <input type="text" id="m-time" list="time-slots-datalist" required maxlength="80" placeholder="اختر فترة أو اكتب ساعة محددة" />
+            <datalist id="time-slots-datalist"></datalist>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="m-notes">ملاحظات</label>
+          <textarea id="m-notes" rows="3" maxlength="1000"></textarea>
+        </div>
+        <button type="submit" id="m-save-btn" class="btn-primary w-full">حفظ الموعد</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="admin-toast" class="hidden"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+
+  <script>
+    const authLoader = document.getElementById('auth-loader');
+    const loginSection = document.getElementById('login-section');
+    const dashboardSection = document.getElementById('dashboard-section');
+    const loginForm = document.getElementById('login-form');
+    const loginBtn = document.getElementById('login-btn');
+    const loginError = document.getElementById('login-error');
+    const adminEmailEl = document.getElementById('admin-email');
+    const inquiriesBadge = document.getElementById('inquiries-badge');
+
+    const tbody = document.getElementById('appointments-tbody');
+    const searchInput = document.getElementById('search-input');
+    const filterButtons = document.getElementById('filter-buttons');
+
+    const inqTbody = document.getElementById('inquiries-tbody');
+    const inqSearchInput = document.getElementById('inquiry-search-input');
+    const inqFilterButtons = document.getElementById('inquiry-filter-buttons');
+
+    const galleryListEl = document.getElementById('gallery-list');
+    const aptModal = document.getElementById('appointment-modal');
+
+    const ALLOWED_IMAGE_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
+    const MIME_TO_EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+
+    let allAppointments = [];
+    let currentFilter = 'all';
+    let allInquiries = [];
+    let currentInqFilter = 'all';
+    let allGalleryCases = [];
+    let currentClosedDates = [];
+    let failedLoginAttempts = 0;
+    let loginLockUntil = 0;
+    let currentTimeSlots = [
+      'صباحاً (10:00 ص - 2:00 م)',
+      'ظهراً (2:00 م - 5:00 م)',
+      'مساءً (5:00 م - 9:00 م)'
+    ];
+
+    const STATUS_LABELS = { pending: 'قيد الانتظار', confirmed: 'مؤكد', completed: 'مكتمل', cancelled: 'ملغي' };
+    const INQUIRY_STATUS_LABELS = { new: 'جديد', replied: 'تم الرد' };
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeImageUrl(url) {
+      const str = String(url || '').trim();
+      return /^https?:\/\//i.test(str) ? escapeHtml(str) : '';
+    }
+
+    function normalizeSyrianPhone(phone) {
+      let digits = String(phone || '').replace(/\D/g, '');
+      if (digits.startsWith('09')) digits = '963' + digits.slice(1);
+      return digits;
+    }
+
+    function buildWhatsAppUrl(phone, text) {
+      return `https://wa.me/${normalizeSyrianPhone(phone)}?text=${encodeURIComponent(text)}`;
+    }
+
+    function formatDateTime(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '—';
+      return d.toLocaleString('ar-SY', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('admin-toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__admToast);
+      window.__admToast = setTimeout(() => toast.classList.add('hidden'), 3500);
+    }
+
+    function showError(msg) {
+      loginError.textContent = msg;
+      loginError.classList.remove('hidden');
+    }
+
+    function hideError() { loginError.classList.add('hidden'); }
+
+    function showLogin() {
+      authLoader.classList.add('hidden');
+      dashboardSection.classList.add('hidden');
+      loginSection.classList.remove('hidden');
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById('panel-' + tab)?.classList.remove('hidden');
+      });
+    });
+
+    async function verifyAdminAndOpen(user) {
+      const { data, error } = await db
+        .from('admins')
+        .select('user_id')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (error) {
+        console.error('Admin check error:', error);
+        showError(`تعذر التحقق من الصلاحية (${error.message}).`);
+        showLogin();
+        return false;
+      }
+
+      if (!data) {
+        await db.auth.signOut();
+        showError('هذا الحساب لا يملك صلاحية الدخول للوحة الإدارة.');
+        showLogin();
+        return false;
+      }
+
+      adminEmailEl.textContent = user.email;
+      authLoader.classList.add('hidden');
+      loginSection.classList.add('hidden');
+      dashboardSection.classList.remove('hidden');
+      await refreshAllData();
+      return true;
+    }
+
+    async function refreshAllData() {
+      await Promise.all([
+        loadAppointments(),
+        loadInquiries(),
+        loadGalleryCases(),
+        loadSiteSettings()
+      ]);
+    }
+
+    function updateStats() {
+      document.getElementById('stat-total').textContent = allAppointments.length;
+      document.getElementById('stat-pending').textContent = allAppointments.filter(a => a.status === 'pending').length;
+      document.getElementById('stat-confirmed').textContent = allAppointments.filter(a => a.status === 'confirmed').length;
+      document.getElementById('stat-gallery-count').textContent = allGalleryCases.length;
+
+      const newInqCount = allInquiries.filter(i => i.status === 'new').length;
+      document.getElementById('stat-inquiries-new').textContent = newInqCount;
+      inquiriesBadge.textContent = newInqCount;
+      inquiriesBadge.classList.toggle('hidden', newInqCount === 0);
+    }
+
+    // ==================== 1. المواعيد ====================
+    async function loadAppointments() {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty-state">جاري تحميل المواعيد...</td></tr>';
+      const { data, error } = await db.from('appointments').select('*').order('created_at', { ascending: false });
+      if (error) {
+        console.error(error);
+        tbody.innerHTML = '<tr><td colspan="5" class="empty-state">تعذر تحميل المواعيد، حاول التحديث.</td></tr>';
+        return;
+      }
+      allAppointments = data || [];
+      updateStats();
+      renderTable();
+    }
+
+    function renderTable() {
+      const query = searchInput.value.trim().toLowerCase();
+      const filtered = allAppointments.filter((item) => {
+        const matchesFilter = currentFilter === 'all' || item.status === currentFilter;
+        const matchesSearch = !query ||
+          (item.patient_name || '').toLowerCase().includes(query) ||
+          (item.phone || '').toLowerCase().includes(query);
+        return matchesFilter && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty-state">لا توجد مواعيد مطابقة حالياً.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((item) => {
+        const safeId = escapeHtml(item.id);
+        const status = item.status in STATUS_LABELS ? item.status : 'pending';
+        const waUrl = buildWhatsAppUrl(
+          item.phone,
+          `مرحباً ${item.patient_name}، نؤكد لكم موعدكم في عيادة الدكتور عمر بتاريخ ${item.appointment_date} الساعة ${item.appointment_time}.`
+        );
+
+        return `
+          <tr>
+            <td data-label="المريض">
+              <div>
+                <div class="patient-name">${escapeHtml(item.patient_name)}</div>
+                <div class="patient-phone">${escapeHtml(item.phone)}</div>
+              </div>
+            </td>
+            <td data-label="الخدمة">
+              <div>
+                <div>${escapeHtml(item.service)}</div>
+                <div class="notes-text">${escapeHtml(item.notes || '—')}</div>
+              </div>
+            </td>
+            <td data-label="الموعد">
+              <div>
+                <div>${escapeHtml(item.appointment_date)}</div>
+                <div style="color: var(--muted); font-size: 0.84rem;">${escapeHtml(item.appointment_time)}</div>
+              </div>
+            </td>
+            <td data-label="الحالة"><span class="badge badge-${status}">${STATUS_LABELS[status]}</span></td>
+            <td data-label="إجراءات">
+              <div class="actions-cell">
+                <select class="status-select" data-action="status" data-id="${safeId}">
+                  <option value="pending" ${status === 'pending' ? 'selected' : ''}>قيد الانتظار</option>
+                  <option value="confirmed" ${status === 'confirmed' ? 'selected' : ''}>مؤكد</option>
+                  <option value="completed" ${status === 'completed' ? 'selected' : ''}>مكتمل</option>
+                  <option value="cancelled" ${status === 'cancelled' ? 'selected' : ''}>ملغي</option>
+                </select>
+                <button class="btn-edit" data-action="edit" data-id="${safeId}">تعديل</button>
+                <a class="btn-wa" href="${waUrl}" target="_blank" rel="noopener noreferrer">واتساب</a>
+                <button class="btn-del" data-action="delete" data-id="${safeId}">حذف</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openAppointmentModal(apt = null) {
+      const form = document.getElementById('apt-modal-form');
+      form.reset();
+      document.getElementById('time-slots-datalist').innerHTML = currentTimeSlots
+        .map(s => `<option value="${escapeHtml(s)}"></option>`)
+        .join('');
+
+      if (apt) {
+        document.getElementById('apt-modal-title').textContent = 'تعديل الموعد';
+        document.getElementById('m-id').value = apt.id;
+        document.getElementById('m-name').value = apt.patient_name || '';
+        document.getElementById('m-phone').value = apt.phone || '';
+        document.getElementById('m-service').value = apt.service || 'استشارة عامة وفحص';
+        document.getElementById('m-status').value = apt.status || 'pending';
+        document.getElementById('m-date').value = apt.appointment_date || '';
+        document.getElementById('m-time').value = apt.appointment_time || '';
+        document.getElementById('m-notes').value = apt.notes || '';
+      } else {
+        document.getElementById('apt-modal-title').textContent = 'إضافة موعد يدوي جديد';
+        document.getElementById('m-id').value = '';
+        document.getElementById('m-status').value = 'confirmed';
+        document.getElementById('m-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('m-time').value = currentTimeSlots[0] || '';
+      }
+      aptModal.classList.remove('hidden');
+    }
+
+    document.getElementById('open-add-apt-btn').addEventListener('click', () => openAppointmentModal(null));
+    document.getElementById('apt-modal-close').addEventListener('click', () => aptModal.classList.add('hidden'));
+    aptModal.addEventListener('click', (e) => { if (e.target === aptModal) aptModal.classList.add('hidden'); });
+
+    document.getElementById('apt-modal-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById('m-save-btn');
+      const id = document.getElementById('m-id').value.trim();
+
+      const payload = {
+        patient_name: document.getElementById('m-name').value.trim(),
+        phone: document.getElementById('m-phone').value.trim(),
+        service: document.getElementById('m-service').value,
+        status: document.getElementById('m-status').value,
+        appointment_date: document.getElementById('m-date').value,
+        appointment_time: document.getElementById('m-time').value.trim(),
+        notes: document.getElementById('m-notes').value.trim()
+      };
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'جاري الحفظ...';
+
+      try {
+        const { error } = id
+          ? await db.from('appointments').update(payload).eq('id', id)
+          : await db.from('appointments').insert([payload]);
+
+        if (error) {
+          alert('فشل حفظ الموعد: ' + error.message);
+          return;
+        }
+
+        aptModal.classList.add('hidden');
+        showToast(id ? 'تم تعديل الموعد بنجاح.' : 'تمت إضافة الموعد بنجاح.');
+        await loadAppointments();
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'حفظ الموعد';
+      }
+    });
+
+    tbody.addEventListener('change', async (e) => {
+      const target = e.target;
+      if (target.dataset.action !== 'status') return;
+      const id = target.dataset.id;
+      const newStatus = target.value;
+
+      const { error } = await db.from('appointments').update({ status: newStatus }).eq('id', id);
+      if (error) { alert('فشل تحديث الحالة.'); await loadAppointments(); return; }
+
+      const row = allAppointments.find(a => String(a.id) === String(id));
+      if (row) row.status = newStatus;
+      updateStats();
+      renderTable();
+      showToast('تم تحديث حالة الموعد.');
+    });
+
+    tbody.addEventListener('click', async (e) => {
+      const target = e.target;
+      const action = target.dataset.action;
+      if (!action) return;
+      const id = target.dataset.id;
+
+      if (action === 'edit') {
+        const row = allAppointments.find(a => String(a.id) === String(id));
+        if (row) openAppointmentModal(row);
+        return;
+      }
+
+      if (action === 'delete') {
+        if (!confirm('هل أنت متأكد من حذف هذا الموعد نهائياً؟')) return;
+        const { error } = await db.from('appointments').delete().eq('id', id);
+        if (error) { alert('فشل حذف الموعد.'); return; }
+        allAppointments = allAppointments.filter(a => String(a.id) !== String(id));
+        updateStats();
+        renderTable();
+        showToast('تم حذف الموعد.');
+      }
+    });
+
+    filterButtons.addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-btn');
+      if (!btn) return;
+      filterButtons.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
+      renderTable();
+    });
+    searchInput.addEventListener('input', renderTable);
+
+    // ==================== 2. الاستفسارات ====================
+    async function loadInquiries() {
+      inqTbody.innerHTML = '<tr><td colspan="5" class="empty-state">جاري تحميل الاستفسارات...</td></tr>';
+      const { data, error } = await db.from('inquiries').select('*').order('created_at', { ascending: false });
+      if (error) {
+        console.error(error);
+        inqTbody.innerHTML = '<tr><td colspan="5" class="empty-state">تعذر تحميل الاستفسارات.</td></tr>';
+        return;
+      }
+      allInquiries = data || [];
+      updateStats();
+      renderInquiriesTable();
+    }
+
+    function renderInquiriesTable() {
+      const query = inqSearchInput.value.trim().toLowerCase();
+      const filtered = allInquiries.filter((item) => {
+        const matchesFilter = currentInqFilter === 'all' || item.status === currentInqFilter;
+        const matchesSearch = !query ||
+          (item.sender_name || '').toLowerCase().includes(query) ||
+          (item.phone || '').toLowerCase().includes(query) ||
+          (item.message || '').toLowerCase().includes(query);
+        return matchesFilter && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        inqTbody.innerHTML = '<tr><td colspan="5" class="empty-state">لا توجد استفسارات مطابقة حالياً.</td></tr>';
+        return;
+      }
+
+      inqTbody.innerHTML = filtered.map((item) => {
+        const safeId = escapeHtml(item.id);
+        const status = item.status in INQUIRY_STATUS_LABELS ? item.status : 'new';
+        const waUrl = buildWhatsAppUrl(
+          item.phone,
+          `مرحباً ${item.sender_name}، نتواصل معكم من عيادة الدكتور عمر بخصوص استفساركم.`
+        );
+
+        return `
+          <tr>
+            <td data-label="المرسل">
+              <div>
+                <div class="patient-name">${escapeHtml(item.sender_name)}</div>
+                <div class="patient-phone">${escapeHtml(item.phone)}</div>
+              </div>
+            </td>
+            <td data-label="الرسالة"><div class="inquiry-msg">${escapeHtml(item.message)}</div></td>
+            <td data-label="التاريخ" style="color: var(--muted); font-size: 0.84rem;">${escapeHtml(formatDateTime(item.created_at))}</td>
+            <td data-label="الحالة"><span class="badge badge-${status}">${INQUIRY_STATUS_LABELS[status]}</span></td>
+            <td data-label="إجراءات">
+              <div class="actions-cell">
+                <select class="status-select" data-inq-action="status" data-id="${safeId}">
+                  <option value="new" ${status === 'new' ? 'selected' : ''}>جديد</option>
+                  <option value="replied" ${status === 'replied' ? 'selected' : ''}>تم الرد</option>
+                </select>
+                <a class="btn-wa" href="${waUrl}" target="_blank" rel="noopener noreferrer">رد واتساب</a>
+                <button class="btn-del" data-inq-action="delete" data-id="${safeId}">حذف</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    inqTbody.addEventListener('change', async (e) => {
+      const target = e.target;
+      if (target.dataset.inqAction !== 'status') return;
+      const id = target.dataset.id;
+      const newStatus = target.value;
+      const { error } = await db.from('inquiries').update({ status: newStatus }).eq('id', id);
+      if (error) { alert('فشل تحديث حالة الاستفسار.'); await loadInquiries(); return; }
+      const row = allInquiries.find(i => String(i.id) === String(id));
+      if (row) row.status = newStatus;
+      updateStats();
+      renderInquiriesTable();
+    });
+
+    inqTbody.addEventListener('click', async (e) => {
+      const target = e.target;
+      if (target.dataset.inqAction !== 'delete') return;
+      if (!confirm('هل أنت متأكد من حذف هذا الاستفسار نهائياً؟')) return;
+      const id = target.dataset.id;
+      const { error } = await db.from('inquiries').delete().eq('id', id);
+      if (error) { alert('فشل حذف الاستفسار.'); return; }
+      allInquiries = allInquiries.filter(i => String(i.id) !== String(id));
+      updateStats();
+      renderInquiriesTable();
+      showToast('تم حذف الاستفسار.');
+    });
+
+    inqFilterButtons.addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-btn');
+      if (!btn) return;
+      inqFilterButtons.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentInqFilter = btn.dataset.inqFilter;
+      renderInquiriesTable();
+    });
+    inqSearchInput.addEventListener('input', renderInquiriesTable);
+
+    // ==================== 3. معرض الصور (مع حماية نوع الملف وإعادة المحاولة التلقائية) ====================
+    function setupFilePreview(inputId, previewId) {
+      const input = document.getElementById(inputId);
+      const preview = document.getElementById(previewId);
+      let prevUrl = null;
+      input.addEventListener('change', () => {
+        if (prevUrl) { URL.revokeObjectURL(prevUrl); prevUrl = null; }
+        const file = input.files?.[0];
+        if (!file) { preview.classList.add('hidden'); return; }
+        if (!ALLOWED_IMAGE_MIMES.includes(file.type)) {
+          alert('يُسمح فقط برفع صور JPG أو PNG أو WEBP.');
+          input.value = '';
+          preview.classList.add('hidden');
+          return;
+        }
+        prevUrl = URL.createObjectURL(file);
+        preview.src = prevUrl;
+        preview.classList.remove('hidden');
+      });
+    }
+    setupFilePreview('g-before-file', 'g-before-preview');
+    setupFilePreview('g-after-file', 'g-after-preview');
+
+    async function uploadClinicImage(file, prefix) {
+      if (!ALLOWED_IMAGE_MIMES.includes(file.type)) {
+        throw new Error('نوع الصورة غير مدعوم. يُسمح فقط بـ JPG أو PNG أو WEBP.');
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        throw new Error('حجم الصورة يجب ألا يتجاوز 5 ميغابايت.');
+      }
+
+      const ext = MIME_TO_EXT[file.type] || 'jpg';
+      const filePath = `cases/${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+      let lastErr = null;
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          const { error } = await db.storage.from('clinic-images').upload(filePath, file, {
+            cacheControl: '3600',
+            contentType: file.type,
+            upsert: false
+          });
+          if (!error) {
+            const { data } = db.storage.from('clinic-images').getPublicUrl(filePath);
+            return { path: filePath, url: data.publicUrl };
+          }
+          lastErr = error;
+          if (!String(error.message || '').toLowerCase().includes('fetch')) break;
+        } catch (err) {
+          lastErr = err;
+        }
+        await new Promise(r => setTimeout(r, 900));
+      }
+      throw new Error('فشل رفع الصورة: ' + (lastErr?.message || 'تحقق من اتصال الإنترنت.'));
+    }
+
+    async function loadGalleryCases() {
+      galleryListEl.innerHTML = '<div class="empty-state">جاري تحميل الحالات...</div>';
+      const { data, error } = await db.from('gallery_cases').select('*').order('created_at', { ascending: false });
+      if (error) {
+        console.error(error);
+        galleryListEl.innerHTML = '<div class="empty-state">تعذر تحميل معرض الصور.</div>';
+        return;
+      }
+      allGalleryCases = data || [];
+      updateStats();
+      renderGalleryList();
+    }
+
+    function renderGalleryList() {
+      if (allGalleryCases.length === 0) {
+        galleryListEl.innerHTML = '<div class="empty-state">لا توجد صور مرفوعة بعد. ارفع أول حالة بالأعلى لتظهر في الموقع بدلاً من الرسومات الافتراضية.</div>';
+        return;
+      }
+
+      galleryListEl.innerHTML = allGalleryCases.map(item => `
+        <div class="gallery-item">
+          <div class="gallery-thumbs">
+            <div class="thumb-box">
+              <img src="${safeImageUrl(item.before_image_url)}" alt="قبل" loading="lazy" />
+              <span class="thumb-tag tag-before">قبل</span>
+            </div>
+            <div class="thumb-box">
+              <img src="${safeImageUrl(item.after_image_url)}" alt="بعد" loading="lazy" />
+              <span class="thumb-tag tag-after">بعد</span>
+            </div>
+          </div>
+          <div>
+            <div style="font-weight: 700; color: var(--navy); margin-bottom: 0.25rem;">${escapeHtml(item.title)}</div>
+            <div style="font-size: 0.8rem; color: var(--blue); margin-bottom: 0.25rem;">${escapeHtml(item.service)} ${item.duration ? '• ' + escapeHtml(item.duration) : ''}</div>
+            <div style="font-size: 0.82rem; color: var(--muted);">${escapeHtml(item.description || '')}</div>
+          </div>
+          <button class="btn-del" data-gallery-delete="${escapeHtml(item.id)}" style="align-self: flex-start;">حذف الحالة</button>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('gallery-upload-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('g-upload-btn');
+      const beforeFile = document.getElementById('g-before-file').files?.[0];
+      const afterFile = document.getElementById('g-after-file').files?.[0];
+      if (!beforeFile || !afterFile) { alert('يرجى اختيار صورتي قبل وبعد.'); return; }
+
+      btn.disabled = true;
+      btn.textContent = 'جاري رفع الصور...';
+      const uploadedPaths = [];
+
+      try {
+        const beforeRes = await uploadClinicImage(beforeFile, 'before');
+        uploadedPaths.push(beforeRes.path);
+        const afterRes = await uploadClinicImage(afterFile, 'after');
+        uploadedPaths.push(afterRes.path);
+
+        const { error } = await db.from('gallery_cases').insert([{
+          title: document.getElementById('g-title').value.trim(),
+          service: document.getElementById('g-service').value,
+          duration: document.getElementById('g-duration').value.trim(),
+          description: document.getElementById('g-desc').value.trim(),
+          before_image_url: beforeRes.url,
+          after_image_url: afterRes.url,
+          before_image_path: beforeRes.path,
+          after_image_path: afterRes.path
+        }]);
+
+        if (error) {
+          await db.storage.from('clinic-images').remove(uploadedPaths);
+          throw new Error(error.message);
+        }
+
+        e.target.reset();
+        document.getElementById('g-before-preview').classList.add('hidden');
+        document.getElementById('g-after-preview').classList.add('hidden');
+        showToast('تم رفع الصور ونشر الحالة في الموقع بنجاح!');
+        await loadGalleryCases();
+      } catch (err) {
+        console.error(err);
+        if (uploadedPaths.length > 0) {
+          await db.storage.from('clinic-images').remove(uploadedPaths).catch(() => {});
+        }
+        alert(err.message || 'تعذر رفع الصور.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'رفع الصور ونشر الحالة في الموقع';
+      }
+    });
+
+    galleryListEl.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-gallery-delete]');
+      if (!btn) return;
+      if (!confirm('هل تريد حذف هذه الحالة وصورها نهائياً؟')) return;
+
+      const id = btn.getAttribute('data-gallery-delete');
+      const item = allGalleryCases.find(c => String(c.id) === String(id));
+      const { error } = await db.from('gallery_cases').delete().eq('id', id);
+      if (error) { alert('فشل حذف الحالة: ' + error.message); return; }
+
+      const pathsToRemove = [item?.before_image_path, item?.after_image_path].filter(Boolean);
+      if (pathsToRemove.length > 0) {
+        await db.storage.from('clinic-images').remove(pathsToRemove);
+      }
+
+      allGalleryCases = allGalleryCases.filter(c => String(c.id) !== String(id));
+      updateStats();
+      renderGalleryList();
+      showToast('تم حذف الحالة بنجاح.');
+    });
+
+    // ==================== 4. إعدادات الموقع و«من نحن» ====================
+    function renderHolidayChips() {
+      const container = document.getElementById('s-holidays-chips');
+      if (currentClosedDates.length === 0) {
+        container.innerHTML = '<span style="font-size: 0.82rem; color: var(--muted);">لا توجد تواريخ إجازة مضافة حالياً.</span>';
+        return;
+      }
+      container.innerHTML = currentClosedDates.map(d => `
+        <span class="date-chip">
+          ${escapeHtml(d)}
+          <button type="button" data-remove-holiday="${escapeHtml(d)}" title="حذف">&times;</button>
+        </span>
+      `).join('');
+    }
+
+    document.getElementById('s-add-holiday-btn').addEventListener('click', () => {
+      const input = document.getElementById('s-holiday-input');
+      const val = input.value;
+      if (!val) return;
+      if (!currentClosedDates.includes(val)) {
+        currentClosedDates.push(val);
+        currentClosedDates.sort();
+        renderHolidayChips();
+      }
+      input.value = '';
+    });
+
+    document.getElementById('s-holidays-chips').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-remove-holiday]');
+      if (!btn) return;
+      const dateVal = btn.getAttribute('data-remove-holiday');
+      currentClosedDates = currentClosedDates.filter(d => d !== dateVal);
+      renderHolidayChips();
+    });
+
+    async function loadSiteSettings() {
+      const { data, error } = await db.from('site_settings').select('*').eq('id', 1).maybeSingle();
+      if (error || !data) {
+        console.error('Settings load error:', error);
+        return;
+      }
+
+      document.getElementById('s-phone').value = data.phone || '';
+      document.getElementById('s-whatsapp').value = data.whatsapp || '';
+      document.getElementById('s-working-days').value = data.working_days || '';
+      document.getElementById('s-working-hours').value = data.working_hours || '';
+      document.getElementById('s-about-subtitle').value = data.about_subtitle || '';
+      document.getElementById('s-about-heading').value = data.about_heading || '';
+      document.getElementById('s-about-p1').value = data.about_p1 || '';
+      document.getElementById('s-about-p2').value = data.about_p2 || '';
+      document.getElementById('s-stat-smiles').value = data.stat_smiles || '';
+      document.getElementById('s-stat-years').value = data.stat_years || '';
+      document.getElementById('s-stat-sterilization').value = data.stat_sterilization || '';
+      document.getElementById('s-stat-rating').value = data.stat_rating || '';
+
+      currentTimeSlots = Array.isArray(data.time_slots) && data.time_slots.length > 0 ? data.time_slots : currentTimeSlots;
+      document.getElementById('s-time-slots').value = currentTimeSlots.join('\n');
+
+      const closedWeekdays = Array.isArray(data.closed_weekdays) ? data.closed_weekdays.map(Number) : [5];
+      document.querySelectorAll('#s-weekdays-grid input[type="checkbox"]').forEach(cb => {
+        cb.checked = closedWeekdays.includes(Number(cb.value));
+      });
+
+      currentClosedDates = Array.isArray(data.closed_dates) ? [...data.closed_dates] : [];
+      renderHolidayChips();
+    }
+
+    document.getElementById('settings-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('s-save-btn');
+      btn.disabled = true;
+      btn.textContent = 'جاري الحفظ...';
+
+      const slots = document.getElementById('s-time-slots').value
+        .split('\n')
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const closedWeekdays = Array.from(document.querySelectorAll('#s-weekdays-grid input[type="checkbox"]:checked'))
+        .map(cb => Number(cb.value));
+
+      const payload = {
+        id: 1,
+        phone: document.getElementById('s-phone').value.trim(),
+        whatsapp: document.getElementById('s-whatsapp').value.trim(),
+        working_days: document.getElementById('s-working-days').value.trim(),
+        working_hours: document.getElementById('s-working-hours').value.trim(),
+        about_subtitle: document.getElementById('s-about-subtitle').value.trim(),
+        about_heading: document.getElementById('s-about-heading').value.trim(),
+        about_p1: document.getElementById('s-about-p1').value.trim(),
+        about_p2: document.getElementById('s-about-p2').value.trim(),
+        stat_smiles: document.getElementById('s-stat-smiles').value.trim(),
+        stat_years: document.getElementById('s-stat-years').value.trim(),
+        stat_sterilization: document.getElementById('s-stat-sterilization').value.trim(),
+        stat_rating: document.getElementById('s-stat-rating').value.trim(),
+        time_slots: slots.length > 0 ? slots : ['صباحاً (10:00 ص - 2:00 م)'],
+        closed_weekdays: closedWeekdays,
+        closed_dates: currentClosedDates,
+        updated_at: new Date().toISOString()
+      };
+
+      try {
+        const { error } = await db.from('site_settings').upsert(payload);
+        if (error) {
+          alert('فشل حفظ الإعدادات: ' + error.message);
+          return;
+        }
+        currentTimeSlots = payload.time_slots;
+        showToast('تم حفظ إعدادات الموقع ومحتوى «من نحن» بنجاح!');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'حفظ جميع إعدادات الموقع';
+      }
+    });
+
+    // ==================== تسجيل الدخول والجلسات ====================
+    document.getElementById('refresh-btn').addEventListener('click', refreshAllData);
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideError();
+
+      if (Date.now() < loginLockUntil) {
+        const left = Math.ceil((loginLockUntil - Date.now()) / 1000);
+        showError(`تم إيقاف المحاولات مؤقتاً لمدة ${left} ثانية لحماية الحساب.`);
+        return;
+      }
+
+      if (typeof db === 'undefined') {
+        showError('تعذر تحميل مكتبة Supabase. تأكد من اتصالك بالإنترنت.');
+        return;
+      }
+
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'جاري التحقق...';
+
+      try {
+        const email = document.getElementById('email').value.trim().toLowerCase();
+        const password = document.getElementById('password').value;
+        const { data, error } = await db.auth.signInWithPassword({ email, password });
+
+        if (error) {
+          failedLoginAttempts++;
+          if (failedLoginAttempts >= 5) {
+            loginLockUntil = Date.now() + 30000;
+            failedLoginAttempts = 0;
+            showError('محاولات فاشلة متعددة. يرجى الانتظار 30 ثانية ثم المحاولة مجدداً.');
+          } else if (error.message.includes('Invalid login credentials')) {
+            showError('البريد الإلكتروني أو كلمة المرور غير صحيحة. تأكد من الإملاء الصحيح للبريد.');
+          } else {
+            showError(`فشل تسجيل الدخول: ${error.message}`);
+          }
+          return;
+        }
+
+        failedLoginAttempts = 0;
+        if (!data?.user) { showError('لم يتم استلام بيانات الحساب.'); return; }
+        await verifyAdminAndOpen(data.user);
+      } catch (err) {
+        console.error(err);
+        showError('حدث خطأ في الاتصال بالخادم.');
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'تسجيل الدخول';
+      }
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+      await db.auth.signOut();
+      allAppointments = [];
+      allInquiries = [];
+      allGalleryCases = [];
+      showLogin();
+      loginForm.reset();
+    });
+
+    if (typeof db !== 'undefined') {
+      db.auth.onAuthStateChange((event) => {
+        if (event === 'SIGNED_OUT') {
+          allAppointments = [];
+          allInquiries = [];
+          allGalleryCases = [];
+          showLogin();
+        }
+      });
+    }
+
+    window.addEventListener('pageshow', async (event) => {
+      if (event.persisted) {
+        allAppointments = [];
+        allInquiries = [];
+        allGalleryCases = [];
+        loginForm.reset();
+        showLogin();
+        if (typeof db !== 'undefined') await db.auth.signOut();
+      }
+    });
+
+    (async function init() {
+      if (typeof db === 'undefined') {
+        showError('تعذر الاتصال بمكتبة Supabase.');
+        showLogin();
+        return;
+      }
+
+      try {
+        const navEntry = performance.getEntriesByType('navigation')[0];
+        const isReload = navEntry ? navEntry.type === 'reload' : false;
+        const { data: { session } } = await db.auth.getSession();
+
+        if (!isReload) {
+          if (session) await db.auth.signOut();
+          loginForm.reset();
+          showLogin();
+          return;
+        }
+
+        if (!session) {
+          showLogin();
+          return;
+        }
+
+        const { data: { user }, error } = await db.auth.getUser();
+        if (error || !user) {
+          await db.auth.signOut();
+          showLogin();
+          return;
+        }
+
+        await verifyAdminAndOpen(user);
+      } catch (err) {
+        console.error('Init error:', err);
+        showLogin();
+      }
+    })();
+  </script>
+</body>
+</html>
